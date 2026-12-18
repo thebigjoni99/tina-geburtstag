@@ -184,6 +184,10 @@ p{margin:0 0 14px}
   <h2>Deine Geschenke</h2>
   <p>Gefällt dir etwas gar nicht? Mit einem Joker tauschst du es gegen ein zufälliges anderes Geschenk.</p>
   <div id="list"></div>
+  <div class="card" id="rerollbox" style="margin-top:18px;text-align:center">
+    <p style="margin:0"><b>✨ Super-Refresh</b><br><span style="color:var(--muted);font-size:15px">Einmalig: Alle Geschenke werden komplett neu gewürfelt. Deine Joker bleiben dir erhalten.</span></p>
+    <button class="btn alt" id="reroll" style="margin-bottom:0">Alles neu würfeln</button>
+  </div>
   <button class="btn" id="toPdf">Passt perfekt – Urkunde erstellen</button>
 </section>
 
@@ -203,6 +207,7 @@ p{margin:0 0 14px}
 /* ================= EINSTELLUNGEN ================= */
 const BUDGET = 200;          // Maximale Summe der Geschenke (in €)
 const JOKER = 3;             // Wie oft darf getauscht werden
+const REFRESH = 1;           // Wie oft darf per Super-Refresh alles neu gewürfelt werden
 const MAX_GIFTS = 3;         // Max. Anzahl "echter" (kostenpflichtiger) Geschenke
 const ABSENDER = 'Dein Schatz';
 // p = Preis in € (bei [min,max] wird der Wert flexibel aufgefüllt)
@@ -270,7 +275,7 @@ const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const KEY='tina-quest-v1';
-let S={score:0,w:{},sel:[],jokers:JOKER,done:false};
+let S={score:0,w:{},sel:[],jokers:JOKER,refresh:REFRESH,done:false};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const show=id=>{document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));scrollTo(0,0)};
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
@@ -412,7 +417,7 @@ function choose(){
 const desc=s=>G(s.id).d.replace('{v}',s.v);
 
 $('toGifts').onclick=()=>{
- S.sel=choose();S.jokers=JOKER;save();
+ S.sel=choose();S.jokers=JOKER;S.refresh=REFRESH;save();
  const b=$('boxes');let opened=0;
  b.innerHTML=S.sel.map((s,i)=>`<button class="box" data-i="${i}" aria-label="Geschenk ${i+1} öffnen">${s.bonus?'💝':'🎁'}</button>`).join('');
  b.querySelectorAll('.box').forEach(x=>x.onclick=()=>{
@@ -424,7 +429,15 @@ $('toGifts').onclick=()=>{
 };
 $('toList').onclick=()=>{S.done=true;save();renderList();show('list')};
 
+let armed=0;
+$('reroll').onclick=()=>{
+ if(!(S.refresh>0))return;const b=$('reroll');
+ if(!armed){armed=1;b.textContent='Sicher? Nochmal tippen!';setTimeout(()=>{armed=0;b.textContent='Alles neu würfeln'},3000);return}
+ armed=0;b.textContent='Alles neu würfeln';
+ S.sel=choose();S.refresh--;save();renderList();scrollTo(0,0);confetti(180);toast('Alles neu gewürfelt! ✨');
+};
 function renderList(){
+ $('rerollbox').style.display=S.refresh>0?'block':'none';
  $('jokers').textContent=S.jokers+(S.jokers===1?' Tausch-Joker':' Tausch-Joker')+' übrig';
  $('list').innerHTML=S.sel.map((s,i)=>{const g=G(s.id),can=S.jokers&&cands(i).length;return `<div class="gift"><div class="em">${g.e}</div><div>${s.bonus?'<span class="bonus">Bonus für deine Punkte</span>':''}<h3>${g.t}</h3><p>${desc(s)}</p>${can?`<button class="sw" data-i="${i}">Tauschen 🔄</button>`:''}</div></div>`}).join('');
  $('list').querySelectorAll('.sw').forEach(b=>b.onclick=()=>swap(+b.dataset.i));
@@ -515,7 +528,7 @@ let rc=0;$('reset').onclick=()=>{if(++rc>=5){try{localStorage.removeItem(KEY)}ca
 try{
  if(location.hash==='#reset'){localStorage.removeItem(KEY);history.replaceState(null,'',location.pathname)}
  const old=JSON.parse(localStorage.getItem(KEY)||'null');
- if(old&&old.done&&old.sel.every(s=>G(s.id))){S=old;renderList();show('list');toast('Willkommen zurück, Tina! 🎉')}
+ if(old&&old.done&&old.sel.every(s=>G(s.id))){S=old;S.refresh??=REFRESH;renderList();show('list');toast('Willkommen zurück, Tina! 🎉')}
 }catch(e){}
 }
 </script>
