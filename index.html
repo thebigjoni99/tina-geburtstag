@@ -206,20 +206,27 @@ const JOKER = 3;             // Wie oft darf getauscht werden
 const MAX_GIFTS = 3;         // Max. Anzahl "echter" (kostenpflichtiger) Geschenke
 const ABSENDER = 'Dein Schatz';
 // p = Preis in € (bei [min,max] wird der Wert flexibel aufgefüllt)
-// core = deine Wunsch-Geschenke (werden bevorzugt), love = Liebes-Gutschein (Bonus, 0 €)
+// core = deine Wunsch-Geschenke (werden bevorzugt), ticket = mind. eines davon kommt immer vor, love = Liebes-Gutschein (Bonus, 0 €)
 // aktiv:false = Geschenk wird nie gezogen
 const GIFTS = [
- {id:'folk', e:'🪗', t:'2 Tickets für folkshilfe', d:'Live in der Wiener Stadthalle am 22. April 2028 – mitsingen ausdrücklich erlaubt!', p:110, tags:['konzert'], core:1},
- {id:'kdl', e:'🦁', t:'2 Tickets für „Der König der Löwen“', d:'Im neuen Musicaltheater im Prater – Hakuna Matata inklusive.', p:120, tags:['musical'], core:1},
+ {id:'folk', e:'🪗', t:'Ticket für folkshilfe', d:'Live in der Wiener Stadthalle am 22. April 2028 – mitsingen ausdrücklich erlaubt!', p:80, tags:['konzert'], core:1, ticket:1},
+ {id:'kdl', e:'🦁', t:'Ticket für „Der König der Löwen“', d:'Im neuen Musicaltheater im Prater – Hakuna Matata inklusive.', p:80, tags:['musical'], core:1, ticket:1},
  {id:'mind', e:'🧘‍♀️', t:'Gutschein für das Mindfulbody Studio', d:'Im Wert von 80 € – Zeit nur für dich.', p:80, tags:['wellness'], core:1},
  {id:'py', e:'🌿', t:'Geschenkkarte für das PY-Studio', d:'Im Wert von 80 € – deine nächsten Lieblingsstunden warten.', p:80, tags:['wellness'], core:1},
  {id:'tennis', e:'🎾', t:'Gutschein für ein Tennis-Training', d:'Im Wert von 80 € – Spiel, Satz und Sieg!', p:80, tags:['sport'], core:1},
  {id:'tm', e:'🍲', t:'Gutschein für Thermomix TM7 Zubehör', d:'Im Wert von {v} € – damit er noch mehr für dich zaubert.', p:[30,50], tags:['kochen'], core:1},
- {id:'brunch', e:'🥐', t:'Brunch-Date für zwei', d:'In einem Wiener Café deiner Wahl – du bestellst, ich zahle.', p:50, tags:['essen'], aktiv:true},
- {id:'kino', e:'🍿', t:'Kino-Date mit Popcorn-Flatrate', d:'Du wählst Film, Kino und Sitzplatz.', p:30, tags:['relax'], aktiv:true},
- {id:'massage', e:'💆‍♀️', t:'Liebes-Gutschein: 1 Stunde Massage', d:'Vom Profi deines Herzens. Jederzeit einlösbar.', p:0, love:1},
+ {id:'kochkurs', e:'👩‍🍳', t:'Kochkurs', d:'Neue Lieblingsrezepte lernen – und danach gemeinsam schlemmen.', p:80, tags:['kochen']},
+ {id:'meer', e:'🐠', t:'Besuch im Haus des Meeres', d:'Haie, Schildkröten und Quallen mitten in Wien.', p:30, tags:['relax']},
+ {id:'yoga', e:'🧘', t:'Neue Pilates-Matte oder Yoga-Set', d:'Für deine Lieblingsübungen – im Studio und zu Hause.', p:40, tags:['wellness']},
+ {id:'baelle', e:'🥎', t:'Neue Tennisbälle oder Bespannung', d:'Damit jeder Aufschlag sitzt.', p:35, tags:['sport']},
+ {id:'escape', e:'🔐', t:'Escape-Room-Abenteuer', d:'Rätseln, tüfteln, entkommen – als Team unschlagbar.', p:30, tags:['konzert','musical']},
+ {id:'brunch', e:'🥐', t:'Brunch-Date', d:'In einem Wiener Café deiner Wahl – du bestellst, ich zahle.', p:30, tags:['essen']},
+ {id:'kino', e:'🍿', t:'Kino-Date All-Inclusive', d:'Du wählst Film, Kino und Sitzplatz.', p:30, tags:['relax']},
+ {id:'massage', e:'💆‍♀️', t:'Liebes-Gutschein: Massage', d:'Vom Profi deines Herzens. Jederzeit einlösbar.', p:0, love:1},
  {id:'bett', e:'🥞', t:'Liebes-Gutschein: Frühstück ans Bett', d:'Pancakes, Kaffee und kein Wecker.', p:0, love:1},
  {id:'film', e:'🎬', t:'Liebes-Gutschein: Filmabend nach deiner Wahl', d:'Ohne Diskussion. Ja, auch der Film.', p:0, love:1},
+ {id:'bad', e:'🛁', t:'Liebes-Gutschein: Entspanntes Bad', d:'Schaumbad, Kerzen, Musik – ich lasse es dir ein.', p:0, love:1},
+ {id:'spiel', e:'🎲', t:'Liebes-Gutschein: Spielabend', d:'Brettspiele, Snacks und du darfst gewinnen. Vielleicht.', p:0, love:1},
 ].filter(g=>g.aktiv!==false);
 
 const QUIZ = [
@@ -325,7 +332,7 @@ function quiz(i){
  $('opts').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
   if($('opts').dataset.lock==='1')return;$('opts').dataset.lock='1';
   const [,pts,re,tag]=Q.o[b.dataset.k];b.classList.add('pick');S.score+=pts;
-  if(tag)S.w[tag]=(S.w[tag]||0)+3;
+  if(tag)S.w[tag]=(S.w[tag]||0)+1;
   $('react').textContent=re+'  (+'+pts+')';
   const nx=$('qnext');nx.style.visibility='visible';nx.textContent=i<QUIZ.length-1?'Nächste Frage':'Weiter zu Level 3';
   nx.onclick=()=>{$('opts').dataset.lock='';i<QUIZ.length-1?quiz(i+1):memory()};
@@ -384,7 +391,7 @@ $('l3start').onclick=()=>{
 /* ================= GESCHENKE ================= */
 const G=id=>GIFTS.find(g=>g.id===id);
 const minP=g=>Array.isArray(g.p)?g.p[0]:g.p;
-const bonusCount=()=>S.score>=260?3:S.score>=180?2:1;
+const bonusCount=()=>S.score>=180?2:1; // max. 2 Liebes-Gutscheine
 function fill(sel){ // flexiblen Geschenkwert auffüllen
  const fixed=sel.filter(s=>!Array.isArray(G(s.id).p)).reduce((a,s)=>a+G(s.id).p,0);
  sel.forEach(s=>{const g=G(s.id);s.v=Array.isArray(g.p)?Math.max(g.p[0],Math.min(g.p[1],BUDGET-fixed)):g.p});
@@ -392,8 +399,12 @@ function fill(sel){ // flexiblen Geschenkwert auffüllen
 }
 const sum=sel=>sel.reduce((a,s)=>a+minP(G(s.id)),0);
 function choose(){
- const paid=GIFTS.filter(g=>!g.love).map(g=>({g,sc:(g.core?3:0)+(g.tags||[]).reduce((a,t)=>a+(S.w[t]||0),0)+rnd(0,2.5)})).sort((a,b)=>b.sc-a.sc);
- const sel=[];
+ // Antworten zählen nur leicht, der Zufall spielt kräftig mit
+ const sc=g=>(g.core?3:1)+(g.tags||[]).reduce((a,t)=>a+(S.w[t]||0),0)+rnd(0,4);
+ const pool=GIFTS.filter(g=>!g.love);
+ const first=pool.filter(g=>g.ticket).map(g=>({g,s:sc(g)})).sort((a,b)=>b.s-a.s)[0].g; // immer folkshilfe oder König der Löwen
+ const sel=[{id:first.id}];
+ const paid=pool.filter(g=>g!==first).map(g=>({g,s:sc(g)+(g.ticket?0.7:0)})).sort((a,b)=>b.s-a.s);
  for(const {g} of paid){if(sel.length>=MAX_GIFTS)break;if(sum(sel)+minP(g)<=BUDGET)sel.push({id:g.id})}
  const loves=GIFTS.filter(g=>g.love).sort(()=>Math.random()-.5).slice(0,bonusCount());
  return fill(sel).concat(loves.map(g=>({id:g.id,v:0,bonus:1})));
@@ -415,15 +426,16 @@ $('toList').onclick=()=>{S.done=true;save();renderList();show('list')};
 
 function renderList(){
  $('jokers').textContent=S.jokers+(S.jokers===1?' Tausch-Joker':' Tausch-Joker')+' übrig';
- $('list').innerHTML=S.sel.map((s,i)=>{const g=G(s.id);return `<div class="gift"><div class="em">${g.e}</div><div>${s.bonus?'<span class="bonus">Bonus für deine Punkte</span>':''}<h3>${g.t}</h3><p>${desc(s)}</p><button class="sw" data-i="${i}" ${S.jokers?'':'disabled'}>Tauschen 🔄</button></div></div>`}).join('');
+ $('list').innerHTML=S.sel.map((s,i)=>{const g=G(s.id),can=S.jokers&&cands(i).length;return `<div class="gift"><div class="em">${g.e}</div><div>${s.bonus?'<span class="bonus">Bonus für deine Punkte</span>':''}<h3>${g.t}</h3><p>${desc(s)}</p>${can?`<button class="sw" data-i="${i}">Tauschen 🔄</button>`:''}</div></div>`}).join('');
  $('list').querySelectorAll('.sw').forEach(b=>b.onclick=()=>swap(+b.dataset.i));
 }
+function cands(i){
+ const cur=S.sel[i],used=S.sel.map(s=>s.id),rest=S.sel.filter((_,k)=>k!==i&&!S.sel[k].bonus);
+ return GIFTS.filter(g=>!used.includes(g.id)&&(cur.bonus?g.love:!g.love&&sum(rest)+minP(g)<=BUDGET));
+}
 function swap(i){
- if(!S.jokers)return;const cur=S.sel[i],used=S.sel.map(s=>s.id);
- const rest=S.sel.filter((_,k)=>k!==i&&!S.sel[k].bonus);
- const cands=GIFTS.filter(g=>!used.includes(g.id)&&(cur.bonus?g.love:!g.love&&sum(rest)+minP(g)<=BUDGET));
- if(!cands.length){toast('Hier passt gerade kein anderes Geschenk ins Budget.');return}
- const n=pick(cands);S.sel[i]={id:n.id,bonus:cur.bonus};
+ const c=cands(i);if(!S.jokers||!c.length)return;const cur=S.sel[i];
+ const n=pick(c);S.sel[i]={id:n.id,bonus:cur.bonus};
  const paid=fill(S.sel.filter(s=>!s.bonus));S.sel.forEach(s=>{if(s.bonus)s.v=0});
  S.jokers--;save();renderList();confetti(50);toast('Getauscht: '+n.t);
 }
