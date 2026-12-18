@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tinas Geburtstags-Quest</title>
+<meta name="claude:search" content="Ein verspieltes Geburtstagsspiel fürs Smartphone mit vier Mini-Leveln: fallende Geschenke fangen, ein lustiges Quiz, ein Memory und Kerzen auspusten. Am Ende werden Geschenke ausgepackt, einzelne können per Joker getauscht werden, und es entsteht eine Geschenk-Urkunde als PDF. Warme Erdtöne in Terrakotta, Olivgrün, Sand und Ocker.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#efe4d2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--sand:#efe4d2;--cream:#fbf6ee;--terra:#c0623b;--terraD:#8e4224;--olive:#6f7b4a;--sage:#a8b38b;--ochre:#d9a441;--brown:#3d2b1f;--muted:#7a5a45;--line:#e6d6c0;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--sand);color:var(--brown);font:17px/1.5 Nunito,"Avenir Next",system-ui,sans-serif;overflow-x:clip;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 105% -5%,#e0a07e 0 22%,transparent 22.2%),radial-gradient(circle at -10% 105%,var(--sage) 0 26%,transparent 26.2%),radial-gradient(circle at 95% 92%,#e8c98f 0 9%,transparent 9.2%)}
+main{min-height:100%;max-width:560px;margin:auto;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 26px)}
+section{display:none;animation:pop .4s ease}
+section.on{display:block}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;color:var(--brown);letter-spacing:-.01em}
+h1{font-size:46px;line-height:1.05;margin:6px 0 12px}
+h1 em,h2 em{font-style:italic;color:var(--terra)}
+h2{font-size:32px;line-height:1.1;margin:8px 0 10px}
+p{margin:0 0 14px}
+.lead{font-size:18px;color:var(--muted)}
+.btn{display:block;width:100%;min-height:56px;border:0;border-radius:99px;background:var(--terra);color:var(--cream);font:800 19px Nunito,system-ui,sans-serif;box-shadow:0 5px 0 var(--terraD),0 12px 24px rgba(142,66,36,.25);margin:20px 0 6px;cursor:pointer}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--terraD)}
+.btn.alt{background:var(--cream);color:var(--brown);box-shadow:0 5px 0 var(--line)}
+.btn:focus-visible,.opt:focus-visible{outline:3px solid var(--olive);outline-offset:3px}
+.hud{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:18px;background:var(--brown);color:var(--cream);border-radius:99px;padding:9px 18px;margin-bottom:12px}
+.tag{display:inline-block;background:var(--olive);color:var(--cream);border-radius:99px;padding:3px 14px;font-weight:700;font-size:14px}
+.hero{font-size:110px;text-align:center;line-height:1.1;margin:14px auto 8px;width:170px;height:170px;display:grid;place-items:center;border-radius:50%;background:var(--cream);box-shadow:0 0 0 10px rgba(251,246,238,.5);animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-3deg)}}
+.levels{display:grid;gap:10px;margin:18px 0}
+.levels div{background:var(--cream);border-radius:18px;padding:12px 16px;display:flex;gap:14px;align-items:center;font-weight:700;box-shadow:0 2px 0 var(--line)}
+.levels b{font-size:26px}
+/* Level 1 */
+#field{position:relative;height:62vh;min-height:380px;border-radius:26px;background:radial-gradient(circle at 80% 18%,#f3cf7f 0 9%,transparent 9.5%),linear-gradient(#f6ead6,#e7cfae 75%,#c9a77d 75.3%);overflow:hidden;touch-action:none;box-shadow:inset 0 0 0 3px var(--cream)}
+.drop{position:absolute;top:0;font-size:46px;width:60px;height:60px;display:grid;place-items:center;will-change:transform}
+.float{position:absolute;font-weight:900;font-size:24px;pointer-events:none;animation:up .8s forwards}
+@keyframes up{to{transform:translateY(-50px);opacity:0}}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:16px;font-weight:700;margin:0 0 10px}
+/* Quiz */
+.card{background:var(--cream);color:var(--brown);border-radius:26px;padding:22px;box-shadow:0 12px 30px rgba(61,43,31,.08)}
+.opt{display:block;width:100%;min-height:52px;text-align:left;border:2px solid var(--line);background:#fff;color:var(--brown);border-radius:16px;padding:11px 16px;margin:10px 0 0;font:700 17px Nunito,system-ui,sans-serif;cursor:pointer}
+.opt.pick{background:var(--olive);border-color:var(--olive);color:var(--cream)}
+.react{min-height:52px;margin-top:14px;font-weight:700;color:var(--terra)}
+.dots{display:flex;gap:6px;margin-bottom:14px}.dots i{flex:1;height:6px;border-radius:3px;background:var(--line)}.dots i.d{background:var(--terra)}
+/* Kerzen */
+#cake{background:var(--cream);border-radius:26px;padding:18px 12px 12px;text-align:center;box-shadow:0 12px 30px rgba(61,43,31,.08)}
+#candles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:6px}
+.cd{height:62px;border:0;background:none;padding:0;position:relative;cursor:pointer}
+.cd::after{content:"";position:absolute;left:50%;bottom:0;width:10px;height:30px;margin-left:-5px;border-radius:3px;background:repeating-linear-gradient(45deg,var(--olive) 0 5px,var(--cream) 5px 10px)}
+.cd span{position:absolute;left:50%;bottom:30px;width:16px;height:24px;margin-left:-8px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff6d0,#f0a830 55%,#d2562a);animation:flick .3s infinite alternate}
+.cd.out span{background:#b9aa98;width:4px;margin-left:-2px;height:14px;border-radius:2px;animation:smoke 1s forwards}
+@keyframes flick{to{transform:scale(1.1,.92) rotate(4deg)}}
+@keyframes smoke{to{opacity:0;transform:translateY(-20px)}}
+.cakebody{height:76px;border-radius:14px 14px 22px 22px;background:linear-gradient(#5a3a28 0 24%,var(--cream) 24% 33%,var(--terra) 33% 66%,#e8c98f 66% 72%,var(--terraD) 72%);font:600 italic 24px Fraunces,Georgia,serif;display:grid;place-items:center;color:var(--cream)}
+/* Memory */
+#mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mc{aspect-ratio:3/4;border:0;border-radius:16px;font-size:38px;cursor:pointer;background:radial-gradient(circle,var(--cream) 0 3px,transparent 3.5px) 0 0/16px 16px,var(--terra);box-shadow:0 4px 0 var(--terraD);transition:transform .25s,background .25s;font-family:Nunito,system-ui,sans-serif}
+.mc.up,.mc.ok{background:var(--cream);box-shadow:0 4px 0 var(--line);transform:rotateY(180deg) scaleX(-1)}
+.mc.ok{box-shadow:0 0 0 3px var(--olive)}
+/* Geschenke */
+#boxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;margin:16px 0}
+.box{aspect-ratio:1;border:0;font-family:Nunito,system-ui,sans-serif;border-radius:24px;background:linear-gradient(90deg,transparent 44%,var(--ochre) 44% 56%,transparent 56%),var(--terra);font-size:60px;box-shadow:0 6px 0 var(--terraD);cursor:pointer;animation:wig 1.6s ease-in-out infinite}
+.box:nth-child(2n){background:linear-gradient(90deg,transparent 44%,var(--cream) 44% 56%,transparent 56%),var(--olive);box-shadow:0 6px 0 #4c5532;animation-delay:.3s}
+.box.open{animation:none;background:var(--cream);box-shadow:0 2px 0 var(--line);font-size:15px;font-weight:700;color:var(--brown);padding:10px;display:grid;place-items:center;text-align:center;cursor:default}
+.box.open b{font-size:52px;display:block;line-height:1.15}
+@keyframes wig{0%,100%{transform:rotate(0)}10%{transform:rotate(-5deg)}20%{transform:rotate(5deg)}30%{transform:rotate(0)}}
+.gift{display:flex;gap:14px;align-items:flex-start;background:var(--cream);color:var(--brown);border-radius:24px;padding:16px;margin:12px 0;animation:pop .4s;box-shadow:0 8px 22px rgba(61,43,31,.07)}
+.gift .em{font-size:40px;line-height:1;flex:none;width:60px;height:60px;display:grid;place-items:center;background:#f1e4d0;border-radius:50%}
+.gift h3{margin:0 0 3px;font:600 19px/1.25 Fraunces,Georgia,serif}
+.gift p{margin:0;font-size:15px;color:var(--muted)}
+.gift .sw{margin-top:10px;border:2px solid var(--terra);background:transparent;color:var(--terra);border-radius:99px;min-height:40px;padding:4px 16px;font:800 15px Nunito,system-ui,sans-serif;cursor:pointer}
+.gift .sw:disabled{opacity:.35}
+.bonus{font-size:13px;font-weight:800;color:var(--olive);display:block}
+#preview{width:100%;border-radius:14px;box-shadow:0 14px 34px rgba(61,43,31,.25);margin:10px 0;background:#fff}
+.small{font-size:14px;color:var(--muted);text-align:center}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:9;width:100%;height:100%}
+#toast{pointer-events:none;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%);background:var(--brown);color:var(--cream);padding:10px 20px;border-radius:99px;font-weight:700;opacity:0;transition:opacity .3s;z-index:10;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div id="toast"></div>
+<main>
+
+<section id="s-intro" class="on">
+  <span class="tag">21. Dezember · Level 28 freigeschaltet</span>
+  <div class="hero">🎂</div>
+  <h1>Happy Birthday, <em>Tina!</em></h1>
+  <p class="lead">Heute wird nicht nur gefeiert – heute wird <b>gespielt</b>. Schaffe vier kleine Level, sammle Konfetti-Punkte und pack am Ende deine echten Geschenke aus.</p>
+  <div class="levels">
+    <div><b>🎁</b><span>Level 1 · Geschenke-Regen</span></div>
+    <div><b>🤔</b><span>Level 2 · Das große Tina-Quiz</span></div>
+    <div><b>🧩</b><span>Level 3 · Geschenke-Memory</span></div>
+    <div><b>🕯️</b><span>Level 4 · 28 Kerzen, ein Atemzug</span></div>
+  </div>
+  <button class="btn" data-go="l1i">Los geht's!</button>
+  <p class="small">Dauer: ca. 6 Minuten · Ton nicht nötig</p>
+</section>
+
+<section id="s-l1i">
+  <span class="tag">Level 1</span>
+  <h2>Geschenke-Regen</h2>
+  <p class="lead">Vom Himmel fallen Geschenke! Tippe alles Schöne an, bevor es am Boden landet. Aber Vorsicht vor den Klassikern unter den schlechten Geschenken …</p>
+  <div class="card">
+    <div class="legend"><span>🎁 +10</span><span>🧁 +5</span><span>🎈 +5</span><span>🧦 −5</span><span>🧽 −5</span></div>
+    <p style="margin:0">Du hast <b>20 Sekunden</b>. Socken und Putzschwämme bitte liegen lassen.</p>
+  </div>
+  <button class="btn" id="l1start">Start!</button>
+</section>
+
+<section id="s-l1">
+  <div class="hud"><span id="l1score">0 Punkte</span><span id="l1time">20 s</span></div>
+  <div id="field"></div>
+</section>
+
+<section id="s-l1e">
+  <div class="hero" id="l1emo">🎉</div>
+  <h2 id="l1head">Geschafft!</h2>
+  <p class="lead" id="l1msg"></p>
+  <button class="btn" data-go="l2">Weiter zum Quiz</button>
+</section>
+
+<section id="s-l2">
+  <span class="tag">Level 2 · Das große Tina-Quiz</span>
+  <div class="card" style="margin-top:12px">
+    <div class="dots" id="dots"></div>
+    <h2 id="q" style="font-size:26px"></h2>
+    <div id="opts"></div>
+    <div class="react" id="react"></div>
+  </div>
+  <button class="btn" id="qnext" style="visibility:hidden">Nächste Frage</button>
+</section>
+
+<section id="s-mem">
+  <span class="tag">Level 3 · Geschenke-Memory</span>
+  <h2>Finde die Paare!</h2>
+  <p class="lead" id="memmsg">Hinter den Karten verstecken sich Dinge, die du liebst. Finde alle 6 Paare – je weniger Versuche, desto mehr Punkte.</p>
+  <div class="hud"><span id="memmoves">0 Versuche</span><span id="mempairs">0 / 6 Paare</span></div>
+  <div id="mem"></div>
+  <button class="btn" id="memnext" style="display:none">Weiter zu Level 4</button>
+</section>
+
+<section id="s-l3i">
+  <span class="tag">Level 4 · Finale</span>
+  <h2>28 Kerzen, ein Atemzug</h2>
+  <p class="lead">Puste alle 28 Kerzen aus, indem du die Flammen antippst. Du hast <b>15 Sekunden</b>.</p>
+  <p>Kleiner Hinweis: Irgendjemand hat Scherzkerzen gekauft. 😏</p>
+  <button class="btn" id="l3start">Tief Luft holen …</button>
+</section>
+
+<section id="s-l3">
+  <div class="hud"><span id="l3left">28 Kerzen</span><span id="l3time">15 s</span></div>
+  <div id="cake"><div id="candles"></div><div class="cakebody">Tina 28</div></div>
+  <p class="small" id="l3hint" style="margin-top:12px">Tipp die Flammen an!</p>
+</section>
+
+<section id="s-l3e">
+  <div class="hero">🌟</div>
+  <h2 id="l3head">Wünsch dir was!</h2>
+  <p class="lead" id="l3msg"></p>
+  <div class="card"><p style="margin:0">Dein Punktestand: <b id="total">0</b> Konfetti-Punkte</p><p style="margin:6px 0 0" id="bonusinfo"></p></div>
+  <button class="btn" id="toGifts">Zum Geschenketisch!</button>
+</section>
+
+<section id="s-open">
+  <span class="tag">Finale</span>
+  <h2>Dein Geschenketisch</h2>
+  <p class="lead">Tippe jedes Päckchen an, um es auszupacken.</p>
+  <div id="boxes"></div>
+  <button class="btn" id="toList" style="display:none">Alle ausgepackt – weiter</button>
+</section>
+
+<section id="s-list">
+  <span class="tag" id="jokers">3 Tausch-Joker</span>
+  <h2>Deine Geschenke</h2>
+  <p>Gefällt dir etwas gar nicht? Mit einem Joker tauschst du es gegen ein zufälliges anderes Geschenk.</p>
+  <div id="list"></div>
+  <button class="btn" id="toPdf">Passt perfekt – Urkunde erstellen</button>
+</section>
+
+<section id="s-pdf">
+  <h2>Deine Geschenk-Urkunde</h2>
+  <p>Speichere sie dir als PDF – oder schick sie gleich an deinen Lieblingsmenschen.</p>
+  <img id="preview" alt="Geschenk-Urkunde mit allen gewonnenen Geschenken">
+  <button class="btn" id="dl">PDF speichern / teilen</button>
+  <button class="btn alt" id="back">Zurück zu den Geschenken</button>
+  <p class="small" id="reset" style="margin-top:22px">Alles Liebe zum Geburtstag ❤️</p>
+</section>
+
+</main>
+
+<script>
+{
+/* ================= EINSTELLUNGEN ================= */
+const BUDGET = 200;          // Maximale Summe der Geschenke (in €)
+const JOKER = 3;             // Wie oft darf getauscht werden
+const MAX_GIFTS = 3;         // Max. Anzahl "echter" (kostenpflichtiger) Geschenke
+const ABSENDER = 'Dein Schatz';
+// p = Preis in € (bei [min,max] wird der Wert flexibel aufgefüllt)
+// core = deine Wunsch-Geschenke (werden bevorzugt), love = Liebes-Gutschein (Bonus, 0 €)
+// aktiv:false = Geschenk wird nie gezogen
+const GIFTS = [
+ {id:'folk', e:'🪗', t:'2 Tickets für folkshilfe', d:'Live in der Wiener Stadthalle am 22. April 2028 – mitsingen ausdrücklich erlaubt!', p:110, tags:['konzert'], core:1},
+ {id:'kdl', e:'🦁', t:'2 Tickets für „Der König der Löwen“', d:'Im neuen Musicaltheater im Prater – Hakuna Matata inklusive.', p:120, tags:['musical'], core:1},
+ {id:'mind', e:'🧘‍♀️', t:'Gutschein für das Mindfulbody Studio', d:'Im Wert von 80 € – Zeit nur für dich.', p:80, tags:['wellness'], core:1},
+ {id:'py', e:'🌿', t:'Geschenkkarte für das PY-Studio', d:'Im Wert von 80 € – deine nächsten Lieblingsstunden warten.', p:80, tags:['wellness'], core:1},
+ {id:'tennis', e:'🎾', t:'Gutschein für ein Tennis-Training', d:'Im Wert von 80 € – Spiel, Satz und Sieg!', p:80, tags:['sport'], core:1},
+ {id:'tm', e:'🍲', t:'Gutschein für Thermomix TM7 Zubehör', d:'Im Wert von {v} € – damit er noch mehr für dich zaubert.', p:[30,50], tags:['kochen'], core:1},
+ {id:'therme', e:'♨️', t:'Thermentag für zwei', d:'Ein ganzer Tag Therme Wien – Bademantel-Modus an.', p:60, tags:['wellness','relax'], aktiv:true},
+ {id:'brunch', e:'🥐', t:'Brunch-Date für zwei', d:'In einem Wiener Café deiner Wahl – du bestellst, ich zahle.', p:50, tags:['essen'], aktiv:true},
+ {id:'kino', e:'🍿', t:'Kino-Date mit Popcorn-Flatrate', d:'Du wählst Film, Kino und Sitzplatz.', p:30, tags:['relax'], aktiv:true},
+ {id:'massage', e:'💆‍♀️', t:'Liebes-Gutschein: 1 Stunde Massage', d:'Vom Profi deines Herzens. Jederzeit einlösbar.', p:0, love:1},
+ {id:'bett', e:'🥞', t:'Liebes-Gutschein: Frühstück ans Bett', d:'Pancakes, Kaffee und kein Wecker.', p:0, love:1},
+ {id:'film', e:'🎬', t:'Liebes-Gutschein: Filmabend nach deiner Wahl', d:'Ohne Diskussion. Ja, auch der Film.', p:0, love:1},
+].filter(g=>g.aktiv!==false);
+
+const QUIZ = [
+ {q:'Kleine Aufwärmfrage: Wie alt wirst du heute?', o:[
+   ['28',10,'Richtig! Aber ehrlich: Man sieht dir keinen Tag über 21 an.'],
+   ['25 (gefühlt)',10,'Gefühlt zählt. Wir haben es einfach durchgewunken.'],
+   ['Eine Dame verrät ihr Alter nicht',10,'Sehr elegant ausgewichen. Volle Punktzahl!']]},
+ {q:'Dein perfekter Samstagabend?', o:[
+   ['Live-Konzert und laut mitsingen',10,'Stimme warm machen, wir notieren das!','konzert'],
+   ['Musical mit Gänsehaut-Garantie',10,'Vorhang auf – gut zu wissen!','musical'],
+   ['Gemütlich zu Hause kochen',10,'Mmmh. Irgendwo hat gerade ein Thermomix zufrieden gepiept.','kochen'],
+   ['Couch, Decke, Tee',10,'Die Couch freut sich schon.','relax']]},
+ {q:'Und der Sonntagvormittag?', o:[
+   ['Auf dem Tennisplatz – Matchball!',10,'Vorhand: sitzt. Laune: bestens.','sport'],
+   ['Pilates, Yoga und ein großer Tee',10,'Ganz viel Om. Notiert!','wellness'],
+   ['Ausgiebig brunchen',10,'Croissant-Alarm! 🥐','essen'],
+   ['Ausschlafen bis Mittag',10,'Das ist keine Faulheit, das ist Self-Care.','relax']]},
+ {q:'Welches Geräusch macht dich am glücklichsten?', o:[
+   ['Eine Quetschn, die loslegt',10,'Da wippt sofort der Fuß mit!','konzert'],
+   ['„Hakuna Matata“',10,'Keine Sorgen für den Rest des Tages.','musical'],
+   ['Das Piepen vom Thermomix: „Fertig!“',10,'Das schönste Piepen der Welt.','kochen'],
+   ['Das „Plopp“ eines perfekten Aufschlags',10,'Ass! Notiert.','sport']]},
+ {q:'Was darf in deiner Handtasche niemals fehlen?', o:[
+   ['Snacks. Immer Snacks.',10,'Hangry-Prävention – sehr verantwortungsvoll.','essen'],
+   ['Haargummi fürs spontane Workout',10,'Allzeit bereit. Respekt!','sport'],
+   ['Lippenbalsam und innere Ruhe',10,'Tiefenentspannt, selbst im Chaos.','wellness'],
+   ['Ein Screenshot von Konzertkarten',10,'Vorfreude ist die schönste Freude!','konzert']]},
+ {q:'Wenn dein Leben ein Musical wäre, wie hieße es?', o:[
+   ['Die Königin der Löwinnen',10,'Brüllend gut. Standing Ovations!','musical'],
+   ['Tina – Live in der Stadthalle',10,'Ausverkauft, natürlich.','konzert'],
+   ['Der Thermomix und ich',10,'Eine Liebesgeschichte in 3 Gängen.','kochen'],
+   ['Ommm – Das Musical',10,'Sehr kurze Lieder, sehr lange Pausen. Herrlich.','wellness']]},
+ {q:'Letzte Frage: Wer ist der beste Geschenke-Spiele-Programmierer?', o:[
+   ['Der, der dieses Spiel verschenkt',10,'Absolut korrekte Antwort. ❤️'],
+   ['Keine Ahnung',5,'Hmm. Wir ziehen 5 Punkte ab. Kleiner Scherz – fast.'],
+   ['Alles dein Verdienst, Schatz',10,'Ich werde rot.']]},
+];
+
+/* ================= HILFSFUNKTIONEN ================= */
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const KEY='tina-quest-v1';
+let S={score:0,w:{},sel:[],jokers:JOKER,done:false};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const show=id=>{document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));scrollTo(0,0)};
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{show(b.dataset.go);if(b.dataset.go==='l2')quiz(0)});
+
+/* Konfetti */
+const fx=$('fx'),cx=fx.getContext('2d');let parts=[],anim=0;
+function confetti(n=120){
+ fx.width=innerWidth*devicePixelRatio;fx.height=innerHeight*devicePixelRatio;
+ const cols=['#c0623b','#6f7b4a','#d9a441','#a8b38b','#8e4224'];
+ for(let i=0;i<n;i++)parts.push({x:fx.width/2,y:fx.height*.35,vx:rnd(-9,9)*devicePixelRatio,vy:rnd(-16,-4)*devicePixelRatio,r:rnd(0,6),c:pick(cols),s:rnd(5,10)*devicePixelRatio,l:0});
+ if(!anim)tick();
+}
+function tick(){
+ cx.clearRect(0,0,fx.width,fx.height);
+ parts=parts.filter(p=>p.y<fx.height+40&&p.l<220);
+ parts.forEach(p=>{p.l++;p.vy+=.35*devicePixelRatio;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=.15;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()});
+ anim=parts.length?requestAnimationFrame(tick):0;
+}
+
+/* ================= LEVEL 1: Geschenke-Regen ================= */
+$('l1start').onclick=()=>{
+ show('l1');const f=$('field');f.innerHTML='';
+ const items=[['🎁',10],['🎁',10],['🧁',5],['🎈',5],['🧦',-5],['🧽',-5]];
+ let pts=0,t=20,live=[],last=performance.now(),spawnT=0,end=false;
+ const H=()=>f.clientHeight,W=()=>f.clientWidth;
+ const upd=()=>$('l1score').textContent=pts+' Punkte';upd();$('l1time').textContent='20 s';
+ const timer=setInterval(()=>{t--;$('l1time').textContent=t+' s';if(t<=0)finish()},1000);
+ function spawn(){
+  const [e,v]=pick(items),d=document.createElement('div');d.className='drop';d.textContent=e;
+  const o={d,v,x:rnd(0,W()-60),y:-60,sp:rnd(130,220)+(20-t)*8};
+  d.style.left=o.x+'px';f.appendChild(d);live.push(o);
+  d.addEventListener('pointerdown',ev=>{ev.preventDefault();if(o.hit)return;o.hit=1;pts+=v;upd();
+   const fl=document.createElement('div');fl.className='float';fl.textContent=(v>0?'+':'')+v;fl.style.left=o.x+10+'px';fl.style.top=o.y+'px';fl.style.color=v>0?'#6f7b4a':'#8e4224';f.appendChild(fl);setTimeout(()=>fl.remove(),800);
+   if(v<0)toast(e==='🧦'?'Socken?! Nein danke.':'Putzen am Geburtstag? Niemals!');
+   d.remove();});
+ }
+ function loop(now){
+  if(end)return;const dt=Math.min(.05,(now-last)/1000);last=now;spawnT-=dt;
+  if(spawnT<=0){spawn();spawnT=rnd(.35,.6)}
+  live=live.filter(o=>{if(o.hit)return false;o.y+=o.sp*dt;o.d.style.transform=`translateY(${o.y}px)`;if(o.y>H()){o.d.remove();return false}return true});
+  requestAnimationFrame(loop);
+ }
+ requestAnimationFrame(loop);
+ function finish(){
+  if(end)return;end=true;clearInterval(timer);pts=Math.max(pts,10);S.score+=pts;
+  const [emo,head,msg]=pts>=120?['🏆','Geschenke-Profi!','Du hast '+pts+' Punkte geschnappt. Der Weihnachtsmann fragt schon nach deiner Telefonnummer.']
+   :pts>=60?['🎉','Stark gefangen!',pts+' Punkte! Du hast ein Auge fürs Wesentliche – und für Geschenke.']
+   :['😄','Aufgewärmt!',pts+' Punkte. Die Geschenke waren einfach zu schnell. Zum Glück gibt\'s noch drei Level!'];
+  $('l1emo').textContent=emo;$('l1head').textContent=head;$('l1msg').textContent=msg;show('l1e');confetti(80);
+ }
+};
+
+/* ================= LEVEL 2: Quiz ================= */
+function quiz(i){
+ const Q=QUIZ[i];$('q').textContent=Q.q;$('react').textContent='';$('qnext').style.visibility='hidden';
+ $('dots').innerHTML=QUIZ.map((_,k)=>`<i class="${k<=i?'d':''}"></i>`).join('');
+ $('opts').innerHTML=Q.o.map((o,k)=>`<button class="opt" data-k="${k}">${o[0]}</button>`).join('');
+ $('opts').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+  if($('opts').dataset.lock==='1')return;$('opts').dataset.lock='1';
+  const [,pts,re,tag]=Q.o[b.dataset.k];b.classList.add('pick');S.score+=pts;
+  if(tag)S.w[tag]=(S.w[tag]||0)+3;
+  $('react').textContent=re+'  (+'+pts+')';
+  const nx=$('qnext');nx.style.visibility='visible';nx.textContent=i<QUIZ.length-1?'Nächste Frage':'Weiter zu Level 3';
+  nx.onclick=()=>{$('opts').dataset.lock='';i<QUIZ.length-1?quiz(i+1):memory()};
+ });
+}
+
+/* ================= LEVEL 3: Memory ================= */
+const PAIRS=[['🎾','Doppel! Ab auf den Court.'],['🪗','Zwei Quetschn – das wird laut!'],['🦁','Hakuna Matata!'],['🧘‍♀️','Doppelt entspannt.'],['🍲','Thermomix-Power hoch zwei.'],['🎂','Doppelt Kuchen – so muss das sein.']];
+function memory(){
+ show('mem');const deck=PAIRS.flatMap((p,i)=>[i,i]).sort(()=>Math.random()-.5);
+ let open=[],moves=0,found=0,lock=false;
+ const upd=()=>{$('memmoves').textContent=moves+(moves===1?' Versuch':' Versuche');$('mempairs').textContent=found+' / 6 Paare'};upd();
+ $('memnext').style.display='none';
+ $('mem').innerHTML=deck.map((p,i)=>`<button class="mc" data-i="${i}" aria-label="Karte ${i+1}"></button>`).join('');
+ $('mem').querySelectorAll('.mc').forEach(b=>b.onclick=()=>{
+  if(lock||b.classList.contains('up')||b.classList.contains('ok'))return;
+  b.classList.add('up');b.textContent=PAIRS[deck[b.dataset.i]][0];open.push(b);
+  if(open.length<2)return;
+  moves++;const [a,c]=open;open=[];
+  if(deck[a.dataset.i]===deck[c.dataset.i]){
+   a.classList.add('ok');c.classList.add('ok');found++;$('memmsg').textContent=PAIRS[deck[a.dataset.i]][1];confetti(30);upd();
+   if(found===6){const pts=Math.max(10,70-4*(moves-6));S.score+=pts;
+    $('memmsg').textContent=(moves<=9?'Wow, was für ein Gedächtnis! ':'Alle gefunden! ')+'6 Paare in '+moves+' Versuchen. (+'+pts+')';
+    $('memnext').style.display='block';confetti(120)}
+  }else{lock=true;upd();setTimeout(()=>{a.classList.remove('up');c.classList.remove('up');a.textContent=c.textContent='';lock=false},850)}
+ });
+}
+$('memnext').onclick=()=>show('l3i');
+
+/* ================= LEVEL 4: Kerzen ================= */
+$('l3start').onclick=()=>{
+ show('l3');const c=$('candles');let left=28,t=15,end=false,tricks=new Set();
+ while(tricks.size<3)tricks.add(Math.floor(Math.random()*28));
+ c.innerHTML=Array.from({length:28},(_,i)=>`<button class="cd" data-i="${i}" aria-label="Kerze ${i+1}"><span></span></button>`).join('');
+ const upd=()=>$('l3left').textContent=left+(left===1?' Kerze':' Kerzen');upd();$('l3time').textContent='15 s';
+ c.querySelectorAll('.cd').forEach(b=>b.addEventListener('pointerdown',e=>{
+  e.preventDefault();if(end||b.classList.contains('out'))return;
+  b.classList.add('out');left--;upd();
+  const i=+b.dataset.i;
+  if(tricks.has(i)){tricks.delete(i);setTimeout(()=>{if(end)return;b.classList.remove('out');left++;upd();$('l3hint').textContent='Scherzkerze! Die brennt einfach wieder. 😏'},700)}
+  if(left===0)setTimeout(()=>left===0&&finish(),750);
+ }));
+ const timer=setInterval(()=>{t--;$('l3time').textContent=t+' s';if(t<=0)finish()},1000);
+ function finish(){
+  if(end)return;end=true;clearInterval(timer);
+  const out=28-left,pts=out*3+(left===0?30:0);S.score+=pts;
+  $('l3head').textContent=left===0?'Alle aus – wünsch dir was!':'Fast alle – wünsch dir trotzdem was!';
+  $('l3msg').textContent=left===0?'Was für eine Puste! Sogar die Scherzkerzen haben aufgegeben. (+'+pts+')':out+' von 28 Kerzen erwischt – die restlichen waren eindeutig Scherzkerzen. (+'+pts+')';
+  $('total').textContent=S.score;
+  const nb=bonusCount();
+  $('bonusinfo').textContent='Das reicht für '+nb+(nb===1?' Bonus-Liebesgutschein':' Bonus-Liebesgutscheine')+' obendrauf!';
+  show('l3e');confetti(160);
+ }
+};
+
+/* ================= GESCHENKE ================= */
+const G=id=>GIFTS.find(g=>g.id===id);
+const minP=g=>Array.isArray(g.p)?g.p[0]:g.p;
+const bonusCount=()=>S.score>=260?3:S.score>=180?2:1;
+function fill(sel){ // flexiblen Geschenkwert auffüllen
+ const fixed=sel.filter(s=>!Array.isArray(G(s.id).p)).reduce((a,s)=>a+G(s.id).p,0);
+ sel.forEach(s=>{const g=G(s.id);s.v=Array.isArray(g.p)?Math.max(g.p[0],Math.min(g.p[1],BUDGET-fixed)):g.p});
+ return sel;
+}
+const sum=sel=>sel.reduce((a,s)=>a+minP(G(s.id)),0);
+function choose(){
+ const paid=GIFTS.filter(g=>!g.love).map(g=>({g,sc:(g.core?3:0)+(g.tags||[]).reduce((a,t)=>a+(S.w[t]||0),0)+rnd(0,2.5)})).sort((a,b)=>b.sc-a.sc);
+ const sel=[];
+ for(const {g} of paid){if(sel.length>=MAX_GIFTS)break;if(sum(sel)+minP(g)<=BUDGET)sel.push({id:g.id})}
+ const loves=GIFTS.filter(g=>g.love).sort(()=>Math.random()-.5).slice(0,bonusCount());
+ return fill(sel).concat(loves.map(g=>({id:g.id,v:0,bonus:1})));
+}
+const desc=s=>G(s.id).d.replace('{v}',s.v);
+
+$('toGifts').onclick=()=>{
+ S.sel=choose();S.jokers=JOKER;save();
+ const b=$('boxes');let opened=0;
+ b.innerHTML=S.sel.map((s,i)=>`<button class="box" data-i="${i}" aria-label="Geschenk ${i+1} öffnen">${s.bonus?'💝':'🎁'}</button>`).join('');
+ b.querySelectorAll('.box').forEach(x=>x.onclick=()=>{
+  if(x.classList.contains('open'))return;const s=S.sel[x.dataset.i],g=G(s.id);
+  x.classList.add('open');x.innerHTML=`<div><b>${g.e}</b>${g.t}</div>`;confetti(60);opened++;
+  if(opened===S.sel.length)$('toList').style.display='block';
+ });
+ $('toList').style.display='none';show('open');
+};
+$('toList').onclick=()=>{S.done=true;save();renderList();show('list')};
+
+function renderList(){
+ $('jokers').textContent=S.jokers+(S.jokers===1?' Tausch-Joker':' Tausch-Joker')+' übrig';
+ $('list').innerHTML=S.sel.map((s,i)=>{const g=G(s.id);return `<div class="gift"><div class="em">${g.e}</div><div>${s.bonus?'<span class="bonus">Bonus für deine Punkte</span>':''}<h3>${g.t}</h3><p>${desc(s)}</p><button class="sw" data-i="${i}" ${S.jokers?'':'disabled'}>Tauschen 🔄</button></div></div>`}).join('');
+ $('list').querySelectorAll('.sw').forEach(b=>b.onclick=()=>swap(+b.dataset.i));
+}
+function swap(i){
+ if(!S.jokers)return;const cur=S.sel[i],used=S.sel.map(s=>s.id);
+ const rest=S.sel.filter((_,k)=>k!==i&&!S.sel[k].bonus);
+ const cands=GIFTS.filter(g=>!used.includes(g.id)&&(cur.bonus?g.love:!g.love&&sum(rest)+minP(g)<=BUDGET));
+ if(!cands.length){toast('Hier passt gerade kein anderes Geschenk ins Budget.');return}
+ const n=pick(cands);S.sel[i]={id:n.id,bonus:cur.bonus};
+ const paid=fill(S.sel.filter(s=>!s.bonus));S.sel.forEach(s=>{if(s.bonus)s.v=0});
+ S.jokers--;save();renderList();confetti(50);toast('Getauscht: '+n.t);
+}
+
+/* ================= URKUNDE / PDF ================= */
+function wrap(c,text,x,y,maxW,lh){
+ const words=text.split(' ');let line='';
+ for(const w of words){const t=line?line+' '+w:w;if(c.measureText(t).width>maxW&&line){c.fillText(line,x,y);y+=lh;line=w}else line=t}
+ if(line){c.fillText(line,x,y);y+=lh}return y;
+}
+async function drawCert(){
+ try{await document.fonts.ready}catch(e){}
+ const W=1240,H=1754,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+ const F='Nunito, "Avenir Next", sans-serif',S2='Fraunces, Georgia, serif';
+ c.fillStyle='#fbf6ee';c.fillRect(0,0,W,H);
+ c.fillStyle='#c0623b';c.fillRect(0,0,W,470);
+ // Wellenkante
+ c.beginPath();c.moveTo(0,470);for(let x=0;x<=W;x+=62)c.quadraticCurveTo(x+31,520,x+62,470);c.lineTo(W,0);c.lineTo(0,0);c.fill();
+ // Konfetti
+ const cols=['#e8c98f','#a8b38b','#8e4224','#d9a441','#fbf6ee'];
+ for(let i=0;i<140;i++){c.save();const top=i<80;c.translate(rnd(0,W),top?rnd(0,460):rnd(1550,H));c.rotate(rnd(0,6));c.fillStyle=pick(top?cols:cols.slice(0,4));c.globalAlpha=top?.9:.7;c.fillRect(-9,-4,18,8);c.restore()}
+ c.textAlign='center';c.fillStyle='#fbf6ee';
+ c.font=`800 38px ${F}`;c.fillText('21. Dezember 2026',W/2,110);
+ c.font=`600 112px ${S2}`;c.fillText('Happy Birthday,',W/2,250);
+ c.fillStyle='#f3cf7f';c.font=`italic 600 140px ${S2}`;c.fillText('Tina! 🎂',W/2,395);
+ c.fillStyle='#8e4224';c.font=`600 56px ${S2}`;c.fillText('Deine erspielten Geschenke',W/2,620);
+ c.fillStyle='#7a5a45';c.font=`400 32px ${F}`;c.fillText(`Gewonnen mit ${S.score} Konfetti-Punkten in Tinas Geburtstags-Quest`,W/2,670);
+ let y=740;c.textAlign='left';
+ const n=S.sel.length,rowH=n>5?118:140;
+ for(const s of S.sel){
+  const g=G(s.id);
+  c.fillStyle='#f1e4d0';rr(c,110,y,1020,rowH-18,28);c.fill();
+  c.font=`70px ${F}`;c.textAlign='center';c.fillStyle='#000';c.fillText(g.e,190,y+(rowH-18)/2+25);c.textAlign='left';
+  c.fillStyle='#3d2b1f';c.font=`600 36px ${S2}`;let ty=y+50;
+  if(s.bonus){c.fillStyle='#6f7b4a';c.font=`800 24px ${F}`;c.fillText('BONUS',270,y+34);ty=y+70;c.fillStyle='#3d2b1f';c.font=`600 34px ${S2}`}
+  c.fillText(fit(c,g.t,840),270,ty);
+  c.fillStyle='#7a5a45';c.font=`400 26px ${F}`;wrap(c,desc(s),270,ty+38,830,30);
+  y+=rowH;
+ }
+ c.textAlign='center';c.fillStyle='#8e4224';c.font=`italic 600 42px ${S2}`;
+ c.fillText(`Einzulösen bei: ${ABSENDER} ❤️`,W/2,Math.max(y+70,1500));
+ c.fillStyle='#7a5a45';c.font=`400 28px ${F}`;c.fillText('Gültig: so lange wir uns lieben – also für immer.',W/2,Math.max(y+115,1545));
+ return cv;
+}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function fit(c,t,max){if(c.measureText(t).width<=max)return t;while(t.length&&c.measureText(t+'…').width>max)t=t.slice(0,-1);return t+'…'}
+function pdfFromCanvas(cv){
+ const b64=cv.toDataURL('image/jpeg',.92).split(',')[1],bin=atob(b64),img=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)img[i]=bin.charCodeAt(i);
+ const PW=595.28,PH=841.89,enc=new TextEncoder(),parts=[],offs=[];let len=0;
+ const add=x=>{const u=typeof x==='string'?enc.encode(x):x;parts.push(u);len+=u.length};
+ const obj=(n,s)=>{offs[n]=len;add(`${n} 0 obj\n${s}\nendobj\n`)};
+ add('%PDF-1.4\n');
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+ obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+ obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+ offs[4]=len;add(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>\nstream\n`);add(img);add('\nendstream\nendobj\n');
+ const cs=`q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;obj(5,`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+ const x=len;add('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(i=>String(offs[i]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`);
+ return new Blob(parts,{type:'application/pdf'});
+}
+let pdfBlob=null;
+$('toPdf').onclick=async()=>{show('pdf');const cv=await drawCert();$('preview').src=cv.toDataURL('image/jpeg',.85);pdfBlob=pdfFromCanvas(cv);confetti(140)};
+$('back').onclick=()=>{renderList();show('list')};
+$('dl').onclick=async()=>{
+ if(!pdfBlob)return;const name='Tinas-Geburtstagsgeschenke.pdf';
+ const file=new File([pdfBlob],name,{type:'application/pdf'});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Meine Geburtstagsgeschenke'});return}}catch(e){if(e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(pdfBlob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+ toast('PDF wird gespeichert …');
+};
+
+/* Zurücksetzen (zum Testen): 5x auf "Alles Liebe…" tippen oder #reset an die URL hängen */
+let rc=0;$('reset').onclick=()=>{if(++rc>=5){try{localStorage.removeItem(KEY)}catch(e){}location.hash='';location.reload()}};
+
+/* Start: bereits gespielt? Dann direkt zu den Geschenken */
+try{
+ if(location.hash==='#reset'){localStorage.removeItem(KEY);history.replaceState(null,'',location.pathname)}
+ const old=JSON.parse(localStorage.getItem(KEY)||'null');
+ if(old&&old.done&&old.sel.every(s=>G(s.id))){S=old;renderList();show('list');toast('Willkommen zurück, Tina! 🎉')}
+}catch(e){}
+}
+</script>
+</body>
+</html>
