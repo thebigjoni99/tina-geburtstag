@@ -7,6 +7,7 @@
 <meta name="claude:search" content="Ein verspieltes Geburtstagsspiel fürs Smartphone mit vier Mini-Leveln: fallende Geschenke fangen, ein lustiges Quiz, ein Memory und Kerzen auspusten. Am Ende werden Geschenke ausgepackt, einzelne können per Joker getauscht werden, und es entsteht eine Geschenk-Urkunde als PDF. Warme Erdtöne in Terrakotta, Olivgrün, Sand und Ocker.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#efe4d2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -60,15 +61,23 @@ p{margin:0 0 14px}
 .cakebody{height:76px;border-radius:14px 14px 22px 22px;background:linear-gradient(#5a3a28 0 24%,var(--cream) 24% 33%,var(--terra) 33% 66%,#e8c98f 66% 72%,var(--terraD) 72%);font:600 italic 24px Fraunces,Georgia,serif;display:grid;place-items:center;color:var(--cream)}
 /* Memory */
 #mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.mc{aspect-ratio:3/4;border:0;border-radius:16px;font-size:38px;cursor:pointer;background:radial-gradient(circle,var(--cream) 0 3px,transparent 3.5px) 0 0/16px 16px,var(--terra);box-shadow:0 4px 0 var(--terraD);transition:transform .25s,background .25s;font-family:Nunito,system-ui,sans-serif}
-.mc.up,.mc.ok{background:var(--cream);box-shadow:0 4px 0 var(--line);transform:rotateY(180deg) scaleX(-1)}
-.mc.ok{box-shadow:0 0 0 3px var(--olive)}
+.mc{aspect-ratio:3/4;border:0;padding:0;background:none;position:relative;cursor:pointer;transform-style:preserve-3d;transition:transform .4s ease}
+.mc i{position:absolute;inset:0;border-radius:16px;display:grid;place-items:center;font-style:normal;font-size:38px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.mc .f{background:radial-gradient(circle,var(--cream) 0 3px,transparent 3.5px) 0 0/16px 16px,var(--terra);box-shadow:0 4px 0 var(--terraD)}
+.mc .b{background:var(--cream);box-shadow:0 4px 0 var(--line);transform:rotateY(180deg)}
+.mc.up,.mc.ok{transform:rotateY(180deg)}
+.mc.ok .b{box-shadow:0 0 0 3px var(--olive);animation:okpop .45s}
+@keyframes okpop{50%{transform:rotateY(180deg) scale(1.1)}}
 /* Geschenke */
 #boxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px;margin:16px 0}
-.box{aspect-ratio:1;border:0;font-family:Nunito,system-ui,sans-serif;border-radius:24px;background:linear-gradient(90deg,transparent 44%,var(--ochre) 44% 56%,transparent 56%),var(--terra);font-size:60px;box-shadow:0 6px 0 var(--terraD);cursor:pointer;animation:wig 1.6s ease-in-out infinite}
-.box:nth-child(2n){background:linear-gradient(90deg,transparent 44%,var(--cream) 44% 56%,transparent 56%),var(--olive);box-shadow:0 6px 0 #4c5532;animation-delay:.3s}
-.box.open{animation:none;background:var(--cream);box-shadow:0 2px 0 var(--line);font-size:15px;font-weight:700;color:var(--brown);padding:10px;display:grid;place-items:center;text-align:center;cursor:default}
-.box.open b{font-size:52px;display:block;line-height:1.15}
+.box{aspect-ratio:1;border:0;font-family:Nunito,system-ui,sans-serif;border-radius:22px;position:relative;cursor:pointer;color:var(--brown);background:linear-gradient(90deg,transparent 43%,var(--ochre) 43% 57%,transparent 57%),linear-gradient(transparent 43%,var(--ochre) 43% 57%,transparent 57%),var(--terra);box-shadow:0 6px 0 var(--terraD);animation:wig 1.6s ease-in-out infinite}
+.box::before{content:"🎀";position:absolute;left:50%;top:50%;transform:translate(-50%,-58%);font-size:46px;filter:sepia(.5) saturate(.8)}
+.box.love{background:linear-gradient(90deg,transparent 43%,var(--cream) 43% 57%,transparent 57%),linear-gradient(transparent 43%,var(--cream) 43% 57%,transparent 57%),var(--olive);box-shadow:0 6px 0 #4c5532;animation-delay:.4s}
+.box.love::after{content:"Bonus";position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:var(--cream);border-radius:99px;padding:1px 10px;font-size:12px;font-weight:800;color:var(--olive)}
+.box.open{animation:open .5s ease;background:var(--cream);box-shadow:0 2px 0 var(--line);font-size:15px;font-weight:700;padding:10px;display:grid;place-items:center;text-align:center;cursor:default}
+.box.open::before,.box.open::after{display:none}
+.box.open b{font-size:50px;display:block;line-height:1.15;margin-bottom:4px}
+@keyframes open{0%{transform:scale(.6) rotate(-8deg)}60%{transform:scale(1.08)}100%{transform:none}}
 @keyframes wig{0%,100%{transform:rotate(0)}10%{transform:rotate(-5deg)}20%{transform:rotate(5deg)}30%{transform:rotate(0)}}
 .gift{display:flex;gap:14px;align-items:flex-start;background:var(--cream);color:var(--brown);border-radius:24px;padding:16px;margin:12px 0;animation:pop .4s;box-shadow:0 8px 22px rgba(61,43,31,.07)}
 .gift .em{font-size:40px;line-height:1;flex:none;width:60px;height:60px;display:grid;place-items:center;background:#f1e4d0;border-radius:50%}
@@ -273,7 +282,9 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const KEY='tina-quest-v1';
 let S={score:0,w:{},sel:[],jokers:JOKER,refresh:REFRESH,done:false};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const show=id=>{document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));scrollTo(0,0)};
+const CP=['l1i','l2','mem','l3i']; // Zwischenstände: nach Neuladen geht es hier weiter
+const show=id=>{document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));scrollTo(0,0);
+ if(CP.includes(id)&&!S.done){S.cp={id,score:S.score,w:{...S.w}};save()}};
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{show(b.dataset.go);if(b.dataset.go==='l2')quiz(0)});
 
@@ -347,10 +358,10 @@ function memory(){
  let open=[],moves=0,found=0,lock=false;
  const upd=()=>{$('memmoves').textContent=moves+(moves===1?' Versuch':' Versuche');$('mempairs').textContent=found+' / 6 Paare'};upd();
  $('memnext').style.display='none';
- $('mem').innerHTML=deck.map((p,i)=>`<button class="mc" data-i="${i}" aria-label="Karte ${i+1}"></button>`).join('');
+ $('mem').innerHTML=deck.map((p,i)=>`<button class="mc" data-i="${i}" aria-label="Karte ${i+1}"><i class="f"></i><i class="b">${PAIRS[p][0]}</i></button>`).join('');
  $('mem').querySelectorAll('.mc').forEach(b=>b.onclick=()=>{
   if(lock||b.classList.contains('up')||b.classList.contains('ok'))return;
-  b.classList.add('up');b.textContent=PAIRS[deck[b.dataset.i]][0];open.push(b);
+  b.classList.add('up');open.push(b);
   if(open.length<2)return;
   moves++;const [a,c]=open;open=[];
   if(deck[a.dataset.i]===deck[c.dataset.i]){
@@ -358,7 +369,7 @@ function memory(){
    if(found===6){const pts=Math.max(10,70-4*(moves-6));S.score+=pts;
     $('memmsg').textContent=(moves<=9?'Wow, was für ein Gedächtnis! ':'Alle gefunden! ')+'6 Paare in '+moves+' Versuchen. (+'+pts+')';
     $('memnext').style.display='block';confetti(120)}
-  }else{lock=true;upd();setTimeout(()=>{a.classList.remove('up');c.classList.remove('up');a.textContent=c.textContent='';lock=false},850)}
+  }else{lock=true;upd();setTimeout(()=>{a.classList.remove('up');c.classList.remove('up');lock=false},850)}
  });
 }
 $('memnext').onclick=()=>show('l3i');
@@ -403,9 +414,9 @@ function choose(){
  // Antworten zählen nur leicht, der Zufall spielt kräftig mit
  const sc=g=>(g.core?3:1)+(g.tags||[]).reduce((a,t)=>a+(S.w[t]||0),0)+rnd(0,4);
  const pool=GIFTS.filter(g=>!g.love);
- const first=pool.filter(g=>g.ticket).map(g=>({g,s:sc(g)})).sort((a,b)=>b.s-a.s)[0].g; // immer folkshilfe oder König der Löwen
+ const first=pool.filter(g=>g.ticket).map(g=>({g,s:sc(g)})).sort((a,b)=>b.s-a.s)[0].g; // immer genau EIN Ticket: folkshilfe oder König der Löwen
  const sel=[{id:first.id}];
- const paid=pool.filter(g=>g!==first).map(g=>({g,s:sc(g)+(g.ticket?0.7:0)})).sort((a,b)=>b.s-a.s);
+ const paid=pool.filter(g=>!g.ticket).map(g=>({g,s:sc(g)})).sort((a,b)=>b.s-a.s);
  for(const {g} of paid){if(sel.length>=MAX_GIFTS)break;if(sum(sel)+minP(g)<=BUDGET)sel.push({id:g.id})}
  const loves=GIFTS.filter(g=>g.love).sort(()=>Math.random()-.5).slice(0,bonusCount());
  return fill(sel).concat(loves.map(g=>({id:g.id,v:0,bonus:1})));
@@ -415,7 +426,7 @@ const desc=s=>G(s.id).d.replace('{v}',s.v);
 $('toGifts').onclick=()=>{
  S.sel=choose();S.jokers=JOKER;S.refresh=REFRESH;save();
  const b=$('boxes');let opened=0;
- b.innerHTML=S.sel.map((s,i)=>`<button class="box" data-i="${i}" aria-label="Geschenk ${i+1} öffnen">${s.bonus?'💝':'🎁'}</button>`).join('');
+ b.innerHTML=S.sel.map((s,i)=>`<button class="box${s.bonus?' love':''}" data-i="${i}" aria-label="Geschenk ${i+1} öffnen"></button>`).join('');
  b.querySelectorAll('.box').forEach(x=>x.onclick=()=>{
   if(x.classList.contains('open'))return;const s=S.sel[x.dataset.i],g=G(s.id);
   x.classList.add('open');x.innerHTML=`<div><b>${g.e}</b>${g.t}</div>`;confetti(60);opened++;
@@ -440,7 +451,8 @@ function renderList(){
 }
 function cands(i){
  const cur=S.sel[i],used=S.sel.map(s=>s.id),rest=S.sel.filter((_,k)=>k!==i&&!S.sel[k].bonus);
- return GIFTS.filter(g=>!used.includes(g.id)&&(cur.bonus?g.love:!g.love&&sum(rest)+minP(g)<=BUDGET));
+ const t=G(cur.id).ticket; // Ticket nur gegen das andere Ticket tauschbar, sonst nie ein zweites Ticket
+ return GIFTS.filter(g=>!used.includes(g.id)&&(cur.bonus?g.love:t?g.ticket:!g.love&&!g.ticket&&sum(rest)+minP(g)<=BUDGET));
 }
 function swap(i){
  const c=cands(i);if(!S.jokers||!c.length)return;const cur=S.sel[i];
@@ -524,7 +536,9 @@ let rc=0;$('reset').onclick=()=>{if(++rc>=5){try{localStorage.removeItem(KEY)}ca
 try{
  if(location.hash==='#reset'){localStorage.removeItem(KEY);history.replaceState(null,'',location.pathname)}
  const old=JSON.parse(localStorage.getItem(KEY)||'null');
- if(old&&old.done&&old.sel.every(s=>G(s.id))){S=old;S.refresh??=REFRESH;renderList();show('list');toast('Willkommen zurück, Tina! 🎉')}
+ const ok=old&&old.sel&&old.sel.every(s=>G(s.id));
+ if(ok&&(old.done||old.sel.length)){S=old;S.done=true;S.refresh??=REFRESH;save();renderList();show('list');toast('Willkommen zurück, Tina! 🎉')}
+ else if(ok&&old.cp){S=old;S.score=old.cp.score;S.w=old.cp.w||{};const id=old.cp.id;show(id);if(id==='l2')quiz(0);if(id==='mem')memory();toast('Willkommen zurück! Weiter geht\'s.')}
 }catch(e){}
 }
 </script>
