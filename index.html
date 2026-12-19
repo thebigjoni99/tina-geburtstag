@@ -202,6 +202,7 @@ p{margin:0 0 14px}
 
 <section id="s-pdf">
   <h2>Deine Geschenk-Urkunde</h2>
+  <div class="card" style="margin:6px 0 16px;text-align:center"><p id="msg" style="font:600 italic 22px/1.3 Fraunces,Georgia,serif;color:var(--terra);margin:0 0 8px"></p><p id="msgfrom" style="margin:0;font-weight:800"></p></div>
   <p>Speichere sie dir als PDF – oder schick sie gleich an deinen Lieblingsmenschen.</p>
   <img id="preview" alt="Geschenk-Urkunde mit allen gewonnenen Geschenken">
   <button class="btn" id="dl">PDF speichern / teilen</button>
@@ -218,7 +219,8 @@ const BUDGET = 200;          // Maximale Summe der Geschenke (in €)
 const JOKER = 3;             // Wie oft darf getauscht werden
 const REFRESH = 1;           // Wie oft darf per Super-Refresh alles neu gewürfelt werden
 const MAX_GIFTS = 3;         // Max. Anzahl "echter" (kostenpflichtiger) Geschenke
-const ABSENDER = 'Dein Schatz';
+const ABSENDER = 'Jonas';
+const NACHRICHT = 'Happy Birthday – danke, dass du mein Leben so verschönerst! ❤️';
 // p = Preis in € (bei [min,max] wird der Wert flexibel aufgefüllt)
 // core = deine Wunsch-Geschenke (werden bevorzugt), ticket = mind. eines davon kommt immer vor, love = Liebes-Gutschein (Bonus, 0 €)
 // aktiv:false = Geschenk wird nie gezogen
@@ -462,6 +464,7 @@ function swap(i){
 }
 
 /* ================= URKUNDE / PDF ================= */
+$('msg').textContent=NACHRICHT;$('msgfrom').textContent='– '+ABSENDER;
 function wrap(c,text,x,y,maxW,lh){
  const words=text.split(' ');let line='';
  for(const w of words){const t=line?line+' '+w:w;if(c.measureText(t).width>maxW&&line){c.fillText(line,x,y);y+=lh;line=w}else line=t}
@@ -477,7 +480,7 @@ async function drawCert(){
  c.beginPath();c.moveTo(0,470);for(let x=0;x<=W;x+=62)c.quadraticCurveTo(x+31,520,x+62,470);c.lineTo(W,0);c.lineTo(0,0);c.fill();
  // Konfetti
  const cols=['#e8c98f','#a8b38b','#8e4224','#d9a441','#fbf6ee'];
- for(let i=0;i<140;i++){c.save();const top=i<80;c.translate(rnd(0,W),top?rnd(0,460):rnd(1550,H));c.rotate(rnd(0,6));c.fillStyle=pick(top?cols:cols.slice(0,4));c.globalAlpha=top?.9:.7;c.fillRect(-9,-4,18,8);c.restore()}
+ for(let i=0;i<140;i++){c.save();const top=i<80;c.translate(rnd(0,W),top?rnd(0,460):rnd(1690,H));c.rotate(rnd(0,6));c.fillStyle=pick(top?cols:cols.slice(0,4));c.globalAlpha=top?.9:.7;c.fillRect(-9,-4,18,8);c.restore()}
  c.textAlign='center';c.fillStyle='#fbf6ee';
  c.font=`800 38px ${F}`;c.fillText('21. Dezember 2026',W/2,110);
  c.font=`600 112px ${S2}`;c.fillText('Happy Birthday,',W/2,250);
@@ -497,8 +500,9 @@ async function drawCert(){
   y+=rowH;
  }
  c.textAlign='center';c.fillStyle='#8e4224';c.font=`italic 600 42px ${S2}`;
- c.fillText(`Einzulösen bei: ${ABSENDER} ❤️`,W/2,Math.max(y+70,1500));
- c.fillStyle='#7a5a45';c.font=`400 28px ${F}`;c.fillText('Gültig: so lange wir uns lieben – also für immer.',W/2,Math.max(y+115,1545));
+ let my=Math.max(y+60,1450);c.fillStyle='#c0623b';c.font=`italic 600 40px ${S2}`;my=wrap(c,NACHRICHT,W/2,my,960,50);
+ c.fillStyle='#3d2b1f';c.font=`800 30px ${F}`;c.fillText('– '+ABSENDER,W/2,my+4);
+ c.fillStyle='#7a5a45';c.font=`400 26px ${F}`;c.fillText(`Einzulösen bei ${ABSENDER} · gültig, so lange wir uns lieben – also für immer.`,W/2,Math.min(my+70,1700));
  return cv;
 }
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
