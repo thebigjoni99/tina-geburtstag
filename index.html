@@ -502,7 +502,7 @@ async function drawCert(){
  c.textAlign='center';c.fillStyle='#8e4224';c.font=`italic 600 42px ${S2}`;
  let my=Math.max(y+60,1450);c.fillStyle='#c0623b';c.font=`italic 600 40px ${S2}`;my=wrap(c,NACHRICHT,W/2,my,960,50);
  c.fillStyle='#3d2b1f';c.font=`800 30px ${F}`;c.fillText('– '+ABSENDER,W/2,my+4);
- c.fillStyle='#7a5a45';c.font=`400 26px ${F}`;c.fillText(`Einzulösen bei ${ABSENDER} · gültig, so lange wir uns lieben – also für immer.`,W/2,Math.min(my+70,1700));
+ c.fillStyle='#7a5a45';c.font=`400 26px ${F}`;c.fillText(`Einzulösen bei ${ABSENDER}`,W/2,Math.min(my+70,1700));
  return cv;
 }
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
